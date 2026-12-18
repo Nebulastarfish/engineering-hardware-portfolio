@@ -1,0 +1,5 @@
+module dehazing_top(input clk, rst, p_valid,input [7:0] r_in, g_in, b_in, output [7:0] A_r, A_g, A_b,t_r, t_g, t_b,output ready);
+    ALE_FINAL ale_inst (rst, clk, r_in, g_in, b_in, A_r, A_g, A_b);
+    TME_FINAL tme_inst (clk, rst, p_valid, r_in, b_in, g_in, t_r, t_b, t_g, ready);
+
+endmodule

@@ -1,0 +1,43 @@
+`define LINE_SIZE 640
+`define DATA_WIDTH 8
+module ALE(input rst, clk, input [7:0] pixel_in, output reg [7:0] A);
+    wire [7:0] p1, p2, p3, p4, p5, p6, p7, p8, p9, mfinal;
+    line_buffer_3x3 lb0(clk, rst, pixel_in, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+    min9 d1(p1, p2, p3, p4, p5, p6, p7, p8, p9, mfinal);
+    wire [7:0] current = (mfinal < 8'd180) ? 8'd180 : mfinal;
+
+    always @(posedge clk or posedge rst) begin
+        if (rst) 
+            A <= 8'd180;
+        else if (current > A)
+            A <= current;
+    end
+endmodule
+
+module TME(
+    input clk, rst, pixel_valid, 
+    input [7:0] pixel_in, 
+    output reg [7:0] t_out, 
+    output ready
+);
+    wire [7:0] p1, p2, p3, p4, p5, p6, p7, p8, p9;
+    wire [7:0] local_min;
+    reg [18:0] count;
+
+    line_buffer_3x3 lb1(clk, rst, pixel_in, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+    min9 d2(p1, p2, p3, p4, p5, p6, p7, p8, p9, local_min);
+
+    assign ready = (count > 19'd1283);
+
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            count <= 0;
+            t_out <= 8'd0;
+        end else if (pixel_valid) begin
+            if (!ready) 
+                count <= count + 1;
+            if (ready)
+                t_out <= 8'd255 - local_min;
+        end
+    end
+endmodule

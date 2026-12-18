@@ -1,0 +1,4 @@
+name : MASETTI NIHAR RAJ
+class : EE(VLSI) 2ND year
+roll no : CVR24b81A77225
+subject : Digital Design - 2 Laboratory

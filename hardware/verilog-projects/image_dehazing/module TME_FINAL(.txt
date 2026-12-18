@@ -1,0 +1,32 @@
+module TME_FINAL(
+    input clk, rst,
+    input [7:0] r_in, g_in, b_in,
+    output [7:0] t_out
+);
+    // Wires for line buffer outputs (3x3 neighborhood)
+    wire [7:0] pr[1:9], pg[1:9], pb[1:9];
+    wire [7:0] min_r, min_g, min_b;
+    wire [7:0] dc, bc, bc_shifted, add_res;
+
+    // 1. Line Buffers for each channel to create 3x3 patches [cite: 1649, 2344]
+    line_buffer_3x3 lb_r(clk, rst, r_in, pr[1], pr[2], pr[3], pr[4], pr[5], pr[6], pr[7], pr[8], pr[9]);
+    line_buffer_3x3 lb_g(clk, rst, g_in, pg[1], pg[2], pg[3], pg[4], pg[5], pg[6], pg[7], pg[8], pg[9]);
+    line_buffer_3x3 lb_b(clk, rst, b_in, pb[1], pb[2], pb[3], pb[4], pb[5], pb[6], pb[7], pb[8], pb[9]);
+
+    // 2. Compute local minimums for each channel using Min9 blocks [cite: 1796, 1797]
+    min9 m_r(pr[1], pr[2], pr[3], pr[4], pr[5], pr[6], pr[7], pr[8], pr[9], min_r);
+    min9 m_g(pg[1], pg[2], pg[3], pg[4], pg[5], pg[6], pg[7], pg[8], pg[9], min_g);
+    min9 m_b(pb[1], pb[2], pb[3], pb[4], pb[5], pb[6], pb[7], pb[8], pb[9], min_b);
+
+    // 3. Dark Channel (DC): Min of the channel minimums 
+    min3 dc_calc(min_r, min_g, min_b, dc);
+
+    // 4. Bright Channel (BC): Max of current RGB pixels 
+    assign bc = (r_in > g_in) ? ((r_in > b_in) ? r_in : b_in) : ((g_in > b_in) ? g_in : b_in);
+
+    assign bc_shifted = {bc[6:0], 1'b0}; // Shift left by 1 (BC * 2)
+    assign add_res = bc + bc_shifted;    // Add BC to get (BC * 3)
+
+    assign t_out = (~dc > add_res) ? ~dc : add_res;
+
+endmodule

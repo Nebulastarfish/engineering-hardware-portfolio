@@ -1,0 +1,25 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.key
+key.txt
+
+# Dependencies and build outputs
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+output/
+*.tsbuildinfo
+
+# Editor and local tool state
+.vscode/
+.agents/
+.antigravity/
+
+# OS files
+.DS_Store
+Thumbs.db

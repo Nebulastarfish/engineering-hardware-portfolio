@@ -1,0 +1,52 @@
+`timescale 1ns / 1ps
+
+module tb_image_processor;
+
+    reg clk;
+    reg rst;
+    reg signed [7:0] x1, x2, w1, w2;
+    reg signed [15:0] bias;
+    wire signed [7:0] y_out;
+
+    quantized_neuron uut (
+        .clk(clk), .rst(rst),
+        .x1(x1), .x2(x2), .w1(w1), .w2(w2),
+        .bias(bias), .y_out(y_out)
+    );
+
+    // UPGRADE: Array is now sized for 90,000 pixels (300x300)
+    reg [7:0] input_mem [0:89999];
+    integer outfile;
+    integer i;
+
+    always #5 clk = ~clk;
+
+    initial begin
+        // Using your exact OneDrive paths
+        $readmemh("C:/Users/mniha/OneDrive/EXPERIMENTS/quantized_neural_engine/test/input_image.hex", input_mem);
+        outfile = $fopen("C:/Users/mniha/OneDrive/EXPERIMENTS/quantized_neural_engine/test/output_image.hex", "w");
+        
+        clk = 0; rst = 1; #20 rst = 0;
+
+        // Apply a brightness filter: W=1, Bias=20
+        w1 = 8'sd1;   
+        w2 = 8'sd0;
+        bias = 16'sd20;
+        x2 = 8'sd0; 
+
+        // Pipeline primer
+        x1 = input_mem[0];
+        #10;
+
+        // UPGRADE: Loop 90,000 times
+        for (i = 1; i <= 90000; i = i + 1) begin
+            if (i < 90000) x1 = input_mem[i];
+            $fdisplay(outfile, "%02x", y_out & 8'hFF);
+            #10;
+        end
+
+        $fclose(outfile);
+        $display("SUCCESS: 300x300 Simulation finished and file closed!");
+        $finish;
+    end
+endmodule

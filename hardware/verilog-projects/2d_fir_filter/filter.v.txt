@@ -1,0 +1,120 @@
+// --- Basic Building Blocks ---
+module full_adder (input a, b, cin, output sum, cout);
+    assign sum  = a ^ b ^ cin;
+    assign cout = (a & b) | (b & cin) | (a & cin);
+endmodule
+
+module exact_4_2_comp (input A1, A2, A3, A4, Cin, output Sum, Carry, Cout);
+    wire internal_sum;
+    full_adder FA1 (.a(A2), .b(A3), .cin(A4), .sum(internal_sum), .cout(Cout));
+    full_adder FA2 (.a(A1), .b(internal_sum), .cin(Cin), .sum(Sum), .cout(Carry));
+endmodule
+
+module approx_4_2_comp (input A1, A2, A3, A4, output Sum, Carry);
+    wire nor_a3_a4, nand_a3_a4, xor_a1_a2;
+    assign Carry = ~(A1 | A2);
+    assign nor_a3_a4 = ~(A3 | A4);
+    assign nand_a3_a4 = ~(A3 & A4);
+    assign xor_a1_a2 = A1 ^ A2;
+    assign Sum = (xor_a1_a2) ? nand_a3_a4 : nor_a3_a4;
+endmodule
+
+// --- 16-bit Carry Look-ahead Adder (CLA) ---
+module cla_4bit (input [3:0] a, b, input cin, output [3:0] sum, output pg, gg);
+    wire [3:0] p, g, c;
+    assign p = a ^ b; assign g = a & b;
+    assign c[0] = cin;
+    assign c[1] = g[0] | (p[0] & c[0]);
+    assign c[2] = g[1] | (p[1] & g[0]) | (p[1] & p[0] & c[0]);
+    assign c[3] = g[2] | (p[2] & g[1]) | (p[2] & p[1] & g[0]) | (p[2] & p[1] & p[0] & c[0]);
+    assign pg = &p;
+    assign gg = g[3] | (p[3] & g[2]) | (p[3] & p[2] & g[1]) | (p[3] & p[2] & p[1] & g[0]);
+    assign sum = p ^ c;
+endmodule
+
+module cla_16bit (input [15:0] a, b, input cin, output [15:0] sum, output cout);
+    wire [3:0] pg, gg, c_in;
+    assign c_in[0] = cin;
+    assign c_in[1] = gg[0] | (pg[0] & c_in[0]);
+    assign c_in[2] = gg[1] | (pg[1] & gg[0]) | (pg[1] & pg[0] & c_in[0]);
+    assign c_in[3] = gg[2] | (pg[2] & gg[1]) | (pg[2] & pg[1] & gg[0]) | (pg[2] & pg[1] & pg[0] & c_in[0]);
+    cla_4bit cla0 (a[3:0], b[3:0], c_in[0], sum[3:0], pg[0], gg[0]);
+    cla_4bit cla1 (a[7:4], b[7:4], c_in[1], sum[7:4], pg[1], gg[1]);
+    cla_4bit cla2 (a[11:8], b[11:8], c_in[2], sum[11:8], pg[2], gg[2]);
+    cla_4bit cla3 (a[15:12], b[15:12], c_in[3], sum[15:12], pg[3], gg[3]);
+    assign cout = gg[3] | (pg[3] & c_in[3]);
+endmodule
+
+// --- Approximate Dadda 8x8 Multiplier ---
+module approx_dadda_8x8 (input [7:0] A, B, output [15:0] Product);
+    wire [7:0] pp [0:7];
+    genvar r, c;
+    generate
+        for (r = 0; r < 8; r = r + 1) begin : rows
+            for (c = 0; c < 8; c = c + 1) begin : cols
+                assign pp[r][c] = A[r] & B[c];
+            end
+        end
+    endgenerate
+    wire [15:0] s_vec, c_vec;
+    assign s_vec[0] = pp[0][0];
+    assign s_vec[1] = pp[0][1] ^ pp[1][0];
+    assign c_vec[1] = pp[0][1] & pp[1][0];
+    assign s_vec[2] = pp[0][2] ^ pp[1][1] ^ pp[2][0];
+    assign c_vec[2] = (pp[0][2] & pp[1][1]) | (pp[1][1] & pp[2][0]) | (pp[0][2] & pp[2][0]);
+    assign s_vec[3] = pp[0][3] ^ pp[1][2] ^ pp[2][1] ^ pp[3][0];
+    assign c_vec[3] = (pp[0][3] & pp[1][2]) | (pp[2][1] & pp[3][0]);
+    genvar k;
+    generate
+        for (k = 4; k < 8; k = k + 1) begin : lsb_approx
+            approx_4_2_comp approx_inst (.A1(pp[k][0]), .A2(pp[k-1][1]), .A3(pp[k-2][2]), .A4(pp[k-3][3]), .Sum(s_vec[k]), .Carry(c_vec[k]));
+        end
+        for (k = 8; k < 12; k = k + 1) begin : msb_exact
+            exact_4_2_comp exact_inst (.A1(pp[7][k-7]), .A2(pp[6][k-6]), .A3(pp[5][k-5]), .A4(pp[4][k-4]), .Cin(1'b0), .Sum(s_vec[k]), .Carry(c_vec[k]), .Cout());
+        end
+    endgenerate
+    assign s_vec[15:12] = 4'b0000; assign c_vec[15:12] = 4'b0000; assign c_vec[0] = 1'b0;
+    cla_16bit final_adder (.a(s_vec), .b(c_vec << 1), .cin(1'b0), .sum(Product), .cout());
+endmodule
+
+// --- Top Level Filter System ---
+module top_filter_system (
+    input clk, rst, input [7:0] x_in,
+    input [7:0] h00, h01, h02, h03, h10, h11, h12, h13,
+    input [7:0] h20, h21, h22, h23, h30, h31, h32, h33,
+    output [7:0] y_out // Corrected to 8-bit for direct image saving
+);
+    reg [7:0] shift_reg [0:15];
+    wire [15:0] prod [0:15];
+    wire [7:0] h [0:15];
+    assign h[0]=h00; assign h[1]=h01; assign h[2]=h02; assign h[3]=h03;
+    assign h[4]=h10; assign h[5]=h11; assign h[6]=h12; assign h[7]=h13;
+    assign h[8]=h20; assign h[9]=h21; assign h[10]=h22; assign h[11]=h23;
+    assign h[12]=h30; assign h[13]=h31; assign h[14]=h32; assign h[15]=h33;
+
+    integer i;
+    always @(posedge clk or posedge rst) begin
+        if (rst) for (i=0; i<16; i=i+1) shift_reg[i] <= 8'd0;
+        else begin
+            shift_reg[0] <= x_in;
+            for (i=1; i<16; i=i+1) shift_reg[i] <= shift_reg[i-1];
+        end
+    end
+
+    genvar m;
+    generate
+        for (m=0; m<16; m=m+1) begin : gen_mults
+            approx_dadda_8x8 m_inst (.A(shift_reg[m]), .B(h[m]), .Product(prod[m]));
+        end
+    endgenerate
+
+    reg [15:0] sum_acc;
+    integer j;
+    always @(*) begin
+        sum_acc = 16'd0;
+        for (j=0; j<16; j=j+1) sum_acc = sum_acc + prod[j];
+    end
+    
+    // Scale down by 16 (shift 4) to normalize the 16-tap filter
+    assign y_out = sum_acc[11:4]; 
+endmodule

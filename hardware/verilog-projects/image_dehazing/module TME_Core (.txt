@@ -1,0 +1,17 @@
+module TME_Core (
+    input [7:0] R, G, B,           // 8-bit RGB inputs from line buffers
+    output [7:0] t                 // Output transmission map
+);
+    wire [7:0] dc, bc, bc_scaled;
+    wire [7:0] not_dc;
+
+    assign dc = (R < G) ? ((R < B) ? R : B) : ((G < B) ? G : B); [cite: 35, 43]
+
+    assign bc = (R > G) ? ((R > B) ? R : B) : ((G > B) ? G : B); [cite: 37, 45]
+
+    assign not_dc = ~dc; [cite: 36, 44]
+
+    assign bc_scaled = bc + {bc[6:0], 1'b0}; [cite: 38, 46, 422]
+
+    assign t = (not_dc > bc_scaled) ? not_dc : bc_scaled; 
+endmodule

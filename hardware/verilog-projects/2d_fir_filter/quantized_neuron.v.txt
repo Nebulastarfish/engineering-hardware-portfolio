@@ -1,0 +1,51 @@
+`timescale 1ns / 1ps
+
+module quantized_neuron (
+    input wire clk,
+    input wire rst,
+    input wire signed [7:0] x1,
+    input wire signed [7:0] x2,
+    input wire signed [7:0] w1,
+    input wire signed [7:0] w2,
+    input wire signed [15:0] bias,
+    output reg signed [7:0] y_out
+);
+
+    // ==========================================
+    // OPTIMIZATION: Pipeline Registers
+    // ==========================================
+    reg signed [15:0] p1_reg;
+    reg signed [15:0] p2_reg;
+    reg signed [15:0] bias_reg;
+    reg signed [17:0] sum; 
+
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            p1_reg <= 16'sd0;
+            p2_reg <= 16'sd0;
+            bias_reg <= 16'sd0;
+            y_out <= 8'sd0;
+        end else begin
+            // --------------------------------------
+            // PIPELINE STAGE 1: Multiplication
+            // Hardware uses dedicated DSP slices here
+            // --------------------------------------
+            p1_reg <= x1 * w1;
+            p2_reg <= x2 * w2;
+            bias_reg <= bias; // Pass bias down the pipeline
+            
+            // --------------------------------------
+            // PIPELINE STAGE 2: Accumulate & ReLU
+            // --------------------------------------
+            sum = p1_reg + p2_reg + bias_reg;
+            
+            if (sum < 0) begin
+                y_out <= 8'sd0;        // ReLU
+            end else if (sum > 127) begin
+                y_out <= 8'sd127;      // Saturation
+            end else begin
+                y_out <= sum[7:0];     // Pass-through
+            end
+        end
+    end
+endmodule

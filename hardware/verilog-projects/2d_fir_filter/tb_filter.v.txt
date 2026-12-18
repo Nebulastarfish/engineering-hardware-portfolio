@@ -1,0 +1,47 @@
+`timescale 1ns / 1ps
+
+module tb_top_filter_system();
+    reg clk, rst;
+    reg [7:0] x_in;
+    reg [7:0] h [0:15];
+    wire [7:0] y_out;
+    
+    // Updated for 1600x900 = 1,440,000 pixels
+    reg [7:0] input_mem [0:1439999]; 
+    integer file_out, i;
+
+    top_filter_system uut (
+        .clk(clk), .rst(rst), .x_in(x_in),
+        .h00(h[0]), .h01(h[1]), .h02(h[2]), .h03(h[3]),
+        .h10(h[4]), .h11(h[5]), .h12(h[6]), .h13(h[7]),
+        .h20(h[8]), .h21(h[9]), .h22(h[10]), .h23(h[11]),
+        .h30(h[12]), .h31(h[13]), .h32(h[14]), .h33(h[15]),
+        .y_out(y_out)
+    );
+
+    initial clk = 0; always #5 clk = ~clk;
+
+    initial begin
+        // Dehazing Smoothing Kernel
+        h[0]=1; h[1]=2; h[2]=2; h[3]=1;
+        h[4]=2; h[5]=4; h[6]=4; h[7]=2;
+        h[8]=2; h[9]=4; h[10]=4; h[11]=2;
+        h[12]=1; h[13]=2; h[14]=2; h[15]=1;
+
+        $readmemh("C:/Users/mniha/OneDrive/EXPERIMENTS/venkatesh/test_4/input_image.txt", input_mem);
+        file_out = $fopen("C:/Users/mniha/OneDrive/EXPERIMENTS/venkatesh/test_4/output_image.txt", "w");
+        
+        rst = 1; x_in = 0; #20; rst = 0;
+        
+        // Loop runs for total pixels + latency
+        for (i = 0; i < 1440016; i = i + 1) begin
+            @(posedge clk);
+            if (i < 1440000) x_in = input_mem[i];
+            else x_in = 0;
+            
+            if (i >= 16) $fwrite(file_out, "%h\n", y_out);
+        end
+        
+        #100; $fclose(file_out); $finish;
+    end
+endmodule

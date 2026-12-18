@@ -1,0 +1,175 @@
+UNIT I – INTRODUCTION TO LINUX FOR VLSI DESIGN
+SHORT ANSWER QUESTIONS
+What is Linux?
+Name any four Linux distributions.
+What is a shell in Linux?
+Define kernel.
+What is the Linux file system?
+Differentiate between absolute and relative paths.
+What is the purpose of the pwd command?
+What is the use of the ls command?
+Explain the cd command.
+What is file permission in Linux?
+What is the use of chmod?
+Differentiate between cp and mv.
+What is shell scripting?
+Define environment variable.
+What is a process in Linux?
+What is networking in Linux?
+What is system administration?
+What is Git?
+What is version control?
+Why is Linux preferred for VLSI design?
+LONG ANSWER QUESTIONS
+Explain Linux architecture with a neat diagram.
+Discuss various Linux distributions and their relevance to VLSI design.
+Explain Linux file system organization.
+Discuss basic Linux commands with examples.
+Explain file permissions and ownership in Linux.
+Describe shell scripting and its applications in VLSI.
+Explain process management in Linux.
+Discuss networking concepts in Linux.
+Explain system administration tasks in a VLSI environment.
+Discuss Git and version control systems for collaborative VLSI projects.
+UNIT II – INTRODUCTION TO PYTHON PROGRAMMING FOR VLSI
+SHORT ANSWER QUESTIONS
+What is Python?
+List the features of Python.
+What are variables in Python?
+Define identifier.
+What are Python data types?
+Differentiate between list and tuple.
+What is a dictionary?
+What is a function?
+What is a module?
+What are built-in functions?
+What is the purpose of len()?
+What is exception handling?
+Define try-except block.
+What is a loop?
+Differentiate between for and while loops.
+What is a package in Python?
+What is a string?
+What is a Python script?
+How is Python used in VLSI automation?
+What is the role of data structures in Python?
+LONG ANSWER QUESTIONS
+Explain Python syntax and program structure.
+Discuss Python data types and variables with examples.
+Explain Python control statements with examples.
+Describe Python functions and their applications.
+Discuss lists, tuples, dictionaries, and sets with examples.
+Explain Python modules and packages.
+Describe built-in functions and methods in Python.
+Explain exception handling with suitable examples.
+Discuss writing and executing Python scripts for VLSI automation.
+Explain the role of Python in VLSI design automation.
+UNIT III – ADVANCED PYTHON SCRIPTING
+SHORT ANSWER QUESTIONS
+Explain workflow of data analysis in VLSI timing reports using Python.
+What is data preprocessing in Pandas?
+Define timing violation analysis.
+What is slack in VLSI timing analysis?
+Explain data aggregation.
+What is data visualization?
+What is a histogram?
+What is a bar graph?
+What is Pandas?
+What is NumPy?
+Explain EDA tool interaction using Python.
+What is report parsing?
+Define data cleaning.
+What is a DataFrame?
+Explain plotting libraries in Python.
+What is timing report analysis?
+What is power-delay trade-off?
+Explain automation using Python scripts.
+What is CSV file handling?
+Explain large-scale VLSI report processing.
+LONG ANSWER QUESTIONS
+Explain workflow of data analysis in VLSI timing reports using Python.
+Explain Pandas-based data preprocessing for EDA reports.
+Discuss visualization techniques for power versus delay trade-offs.
+Explain histogram-based timing violation analysis.
+Explain data aggregation methods in large-scale VLSI reports.
+Explain interaction of Python with EDA tools.
+Discuss report parsing and automation techniques.
+Explain DataFrame operations used in VLSI analysis.
+Discuss Python libraries useful for VLSI automation.
+Explain visualization methods used in VLSI design analysis.
+UNIT IV – TCL SCRIPTING FOR VLSI
+SHORT ANSWER QUESTIONS
+What is TCL?
+Explain TCL syntax.
+What are variables in TCL?
+Explain TCL data types.
+What are control statements in TCL?
+What is a loop in TCL?
+Explain if-else statements.
+What is a procedure in TCL?
+Explain strings in TCL.
+What is pattern matching?
+Explain lists in TCL.
+What are arrays in TCL?
+What is file handling in TCL?
+Explain input/output operations.
+What are pipes in TCL?
+Explain TCL parser.
+What is the purpose of procedures?
+How is TCL used with EDA tools?
+What is script automation?
+Explain TCL commands.
+LONG ANSWER QUESTIONS
+Explain TCL syntax and structure with examples.
+Discuss control flow mechanisms in TCL with examples.
+Explain TCL procedures and their importance.
+Explain file handling operations in TCL scripts.
+Explain integration of TCL with EDA tools.
+Describe looping constructs in TCL with examples.
+Explain strings and pattern matching in TCL.
+Discuss TCL data structures.
+Explain TCL input/output mechanisms.
+Discuss TCL scripting applications in VLSI automation.
+UNIT V – ADVANCED TCL
+SHORT ANSWER QUESTIONS
+What is eval in TCL?
+What is exec in TCL?
+What is source in TCL?
+What is uplevel in TCL?
+What are namespaces?
+What are packages in TCL?
+Explain modular programming.
+What is error handling?
+Define event-driven programming.
+What are TCL libraries?
+Explain package management.
+What is namespace scope?
+Explain TCL security issues.
+What is exception handling in TCL?
+What is Python-TCL interfacing?
+Explain integrated scripting.
+What is code reusability?
+Explain TCL automation.
+What is script debugging?
+What are advanced TCL commands?
+LONG ANSWER QUESTIONS
+Explain advanced commands: eval, exec, source and uplevel.
+Discuss namespace and modular programming in TCL.
+Explain error handling techniques in TCL.
+Describe event-driven programming in TCL.
+Explain TCL package management and libraries.
+Discuss integration of TCL with Python for VLSI automation.
+Explain security considerations in TCL scripting.
+Discuss advanced TCL automation techniques.
+Explain namespace management with examples.
+Discuss integrated scripting for VLSI design.
+
+📚 For exam preparation, focus first on:
+
+Unit IV (TCL Basics) ⭐⭐⭐⭐⭐
+Unit V (Advanced TCL) ⭐⭐⭐⭐⭐
+Unit III (Advanced Python) ⭐⭐⭐⭐
+Unit II (Python Basics) ⭐⭐⭐⭐
+Unit I (Linux & Shell Scripting) ⭐⭐⭐
+
+Humanity invented five units when three would clearly have been enough, but here we are. 😅 

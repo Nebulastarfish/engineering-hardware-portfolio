@@ -1,0 +1,25 @@
+module dehazing_tme (
+    input  [7:0] R, G, B,   // 8-bit RGB inputs
+    output [7:0] t          // Output transmission map
+);
+    // Internal wires
+    wire [7:0] min9_r, min9_g, min9_b;
+    wire [7:0] dc;          
+    wire [7:0] not_dc;      
+    wire [7:0] bc;          
+    wire [7:0] bc_shifted;
+    wire [7:0] add_res;   
+    assign min9_r = R; 
+    assign min9_g = G;
+    assign min9_b = B;
+    assign dc = (min9_r < min9_g) ? 
+                ((min9_r < min9_b) ? min9_r : min9_b) : 
+                ((min9_g < min9_b) ? min9_g : min9_b);
+    assign not_dc = ~dc;
+    assign bc = (R > G) ? 
+                ((R > B) ? R : B) : 
+                ((G > B) ? G : B);
+    assign bc_shifted = {bc[6:0], 1'b0};
+    assign add_res = bc + bc_shifted;
+    assign t = (not_dc > add_res) ? not_dc : add_res;
+endmodule
